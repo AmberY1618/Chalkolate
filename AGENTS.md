@@ -3,19 +3,13 @@
 ## 项目与协作
 
 - Chalkolate 是基于 [PDFInk](https://github.com/btarun13/PDFInk) 的独立 macOS 应用，保留上游 MIT 许可证。支持离线课堂批注和数位板输入。
-- 延续 Swift、AppKit、PDFKit 和 Core Graphics 原生架构。在现有项目上迭代，保留本地修改和历史，不重新初始化或用上游版本覆盖。默认仅做本地开发，无需远程仓库、发布或跨平台移植。
+- 延续 Swift、AppKit、PDFKit 和 Core Graphics 原生架构。在现有项目上迭代，保留本地修改和历史，不重新初始化或用上游版本覆盖。默认仅做本地开发，用户要求时再推送或发布。
 - 用中文沟通。以当次请求为准，区分讨论与实施。常规开发直接在本机完成修改、编译、测试和修复，避免让用户下载补丁或代为运行常规命令。重大架构调整先说明影响、备选方案和风险，与用户讨论。
 
 ## 开始工作
 
 1. 确认当前项目根目录。先查看 `REQUIREMENTS.md`、`DEVELOPMENT.md`、`README.md`、`Makefile` 和 `Package.swift`，再读相关源码和测试。初版需求中的项目初始化步骤已经完成。
-2. 查看工作区和最近提交。标准克隆使用 git status 和 git log。若使用独立元数据目录 `.local-history`，在根目录运行以下命令。保留用户的未提交修改，只提交本次任务涉及的文件。
-
-   ```sh
-   git --git-dir=.local-history --work-tree=. status --short
-   git --git-dir=.local-history --work-tree=. log -5 --oneline
-   ```
-
+2. 项目根目录的标准 `.git` 与 GitHub Desktop 共用，`origin` 指向 `AmberY1618/Chalkolate`。使用 `git status -sb` 和 `git log -5 --oneline` 查看工作区和最近提交。保留用户的未提交修改，只提交本次任务涉及的文件。旧的 `.local-history` 仅供本地归档，禁止提交、合并或推送其中的私人历史。
 3. 核对源码、`scripts/Info.plist` 和实际应用包。排查“更新后没变化”时，先确认正在运行的应用路径、版本及构建时间。不要把旧交接记录里的版本号当作当前版本。
 
 ## 核心体验与数据保护

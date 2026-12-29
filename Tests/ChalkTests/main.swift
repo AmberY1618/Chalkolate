@@ -324,8 +324,12 @@ func checkPageImages() throws {
     try FlattenedExporter.export(document: doc, store: model, to: flat)
     let student = PDFDocument(url: flat)!
     check(student.pageCount == 3 && student.page(at: 2)!.annotations.isEmpty, "flatten image")
-    let preview = student.page(at: 2)!.thumbnail(of: size, for: .cropBox)
-    let pixel = NSBitmapImageRep(data: preview.tiffRepresentation!)!.colorAt(x: 150,y: 285)!.usingColorSpace(.sRGB)!
+    // Render in a known color space without a display-dependent thumbnail/TIFF round trip.
+    let render = CGContext(data: nil, width: Int(size.width), height: Int(size.height),
+                           bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                           bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+    student.page(at: 2)!.draw(with: .cropBox, to: render)
+    let pixel = NSBitmapImageRep(cgImage: render.makeImage()!).colorAt(x: 150, y: 285)!.usingColorSpace(.sRGB)!
     check(pixel.redComponent > 0.85 && pixel.greenComponent < 0.35 && pixel.blueComponent < 0.1, "rendered crop in student PDF")
     let pdf = PDFView(frame: CGRect(x:0,y:0,width:820,height:460))
     pdf.document = doc
@@ -741,4 +745,45 @@ func checkScrolledPosition() {
     check(!position.isEmpty && position != "1 / 12", "counter follows scroll even with a stale PDFKit current page")
 }
 checkScrolledPosition()
+
+func checkSidebarResize() {
+    _ = NSApplication.shared
+    let controller = MainWindowController()
+    let sidebar = controller.thumbnailView
+    let split = sidebar.superview as! NSSplitView
+    split.autosaveName = nil
+    let content = controller.window!.contentView!
+    let pdf = controller.pdfView
+    pdf.document = PDFDocument(data: WhiteboardTemplate.blank.pdfData(pageCount: 20))
+    sidebar.reload([0, 1])
+    content.layoutSubtreeIfNeeded()
+    check(sidebar.frame.width == 150, "sidebar starts at original width")
+    let divider = split.convert(NSPoint(x: sidebar.frame.maxX + 0.5, y: 100), to: content.superview)
+    check(content.hitTest(divider) === split, "empty window lets divider receive mouse events")
+    func resize(_ width: CGFloat) -> CGFloat {
+        split.setPosition(width, ofDividerAt: 0)
+        controller.window!.layoutIfNeeded()
+        content.layoutSubtreeIfNeeded()
+        let cell = sidebar.table.view(atColumn: 0, row: 0, makeIfNecessary: true) as! PagePreviewCell
+        cell.layoutSubtreeIfNeeded()
+        check(sidebar.selected == [0, 1], "resizing keeps selected pages")
+        check(controller.canvas?.frame.size == pdf.bounds.size, "canvas follows resized PDF")
+        return cell.imageView!.frame.width
+    }
+    let narrow = resize(110)
+    check(sidebar.frame.width == 110, "drag sidebar narrower")
+    let wide = resize(290)
+    check(sidebar.frame.width == 290 && wide > narrow, "thumbnail grows with sidebar")
+    _ = resize(500)
+    check(sidebar.frame.width == 360 && pdf.frame.width >= 320, "protect reading space")
+    _ = resize(20)
+    check(sidebar.frame.width == 100, "keep sidebar usable")
+    sidebar.table.scrollRowToVisible(13)
+    let first = sidebar.table.rows(in: sidebar.table.visibleRect).location
+    split.setPosition(220, ofDividerAt: 0)
+    content.layoutSubtreeIfNeeded()
+    check(first > 0 && sidebar.table.rows(in: sidebar.table.visibleRect).location == first,
+          "resizing preserves the first visible thumbnail")
+}
+checkSidebarResize()
 print("ALL \(checks) CHALK CHECKS PASSED")

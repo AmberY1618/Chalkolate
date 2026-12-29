@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.2 · Public beta
+
+- Drag the divider to resize the thumbnail sidebar. Thumbnails scale with the sidebar, keeping your page selection and scroll position as you work.
+
 ## 0.7.1
 
 - Show the current page and page count in the title bar and sidebar. Multi-page selection keeps its own count.

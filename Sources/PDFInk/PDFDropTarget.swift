@@ -110,6 +110,7 @@ final class DropContainerView: PDFDropTarget {
     var showsPlaceholder = true
     override func hitTest(_ point: NSPoint) -> NSView? {
         let child = super.hitTest(point)
+        if child is NSSplitView { return child }
         return showsPlaceholder && child != nil ? self : child
     }
 }

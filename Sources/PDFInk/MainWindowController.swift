@@ -101,13 +101,23 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
 
         thumbnailView.setup(self)
 
-        let splitView = NSSplitView()
+        let splitView = NSSplitView(frame: contentView.bounds)
         splitView.isVertical = true
         splitView.dividerStyle = .thin
+        thumbnailView.translatesAutoresizingMaskIntoConstraints = false
+        pdfView.translatesAutoresizingMaskIntoConstraints = false
+        thumbnailView.frame.size.width = 150
+        pdfView.frame.size.width = max(320, splitView.bounds.width - 150 - splitView.dividerThickness)
         splitView.addArrangedSubview(thumbnailView)
         splitView.addArrangedSubview(pdfView)
-        thumbnailView.widthAnchor.constraint(equalToConstant: 150).isActive = true
-        splitView.setHoldingPriority(.defaultHigh, forSubviewAt: 0)
+        NSLayoutConstraint.activate([
+            thumbnailView.widthAnchor.constraint(greaterThanOrEqualToConstant: 100),
+            thumbnailView.widthAnchor.constraint(lessThanOrEqualToConstant: 360),
+            pdfView.widthAnchor.constraint(greaterThanOrEqualToConstant: 320)
+        ])
+        splitView.autosaveName = "ChalkolatePageSplit"
+        // Prefer resizing the PDF with the window, but let divider drags override that preference.
+        splitView.setHoldingPriority(NSLayoutConstraint.Priority(260), forSubviewAt: 0)
 
         dropContainer.wantsLayer = true
         dropContainer.onPDFDropped = { [weak self] url in

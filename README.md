@@ -6,7 +6,7 @@
 
 Chalkolate is a free, open-source PDF annotation app for macOS. Bring a pen tablet, a mouse or a trackpad. You can teach offline without an account.
 
-[简体中文](README.zh-CN.md) · [Releases](https://github.com/AmberY1618/Chalkolate/releases) · [Installation](#install-the-071-beta) · [Changelog](CHANGELOG.md) · [Privacy](PRIVACY.md)
+[简体中文](README.zh-CN.md) · [Releases](https://github.com/AmberY1618/Chalkolate/releases) · [Installation](#install-the-072-beta) · [Changelog](CHANGELOG.md) · [Privacy](PRIVACY.md)
 
 ![A philosophy handout open in Chalkolate with page thumbnails and annotation tools](Screenshots/01-overview.png)
 
@@ -46,12 +46,12 @@ When a derivation runs past the margin, press **⇧⌘N** to insert a blank page
 
 After class, save a **Teacher** copy so you can revise your notes. Select the pages you covered in the sidebar and press **⇧⌘E** to export a **Student** PDF with the annotations flattened onto the page. You can also export the current page, a range or the whole document.
 
-## Install the 0.7.1 beta
+## Install the 0.7.2 beta
 
 One universal download targets Intel and Apple Silicon Macs running macOS 13 or later. Automated tests ran on Apple Silicon with macOS 26. Intel hardware and Ventura still need field testing.
 
 1. In Releases, download the DMG and its matching SHA-256 file. GitHub’s source archives are for building from source.
-2. From the download folder, run `shasum -a 256 -c Chalkolate-0.7.1.dmg.sha256`. Check for `OK`.
+2. From the download folder, run `shasum -a 256 -c Chalkolate-0.7.2.dmg.sha256`. Check for `OK`.
 3. Open the DMG, drag **Chalkolate** into **Applications**, eject the disk image and launch the app from Applications.
 
 The beta is ad hoc signed and has no Apple notarization. macOS may block the first launch. Verify the source and checksum before following [Apple’s guidance](https://support.apple.com/en-us/102445). Stop if macOS reports malware or a damaged download.
@@ -60,7 +60,7 @@ The beta is ad hoc signed and has no Apple notarization. macOS may block the fir
 
 ## Keyboard shortcuts and gestures
 
-The title bar and sidebar show the current page and total, for example **6 / 24**. Click the sidebar counter to jump. A checkmark counts selected thumbnails separately.
+The title bar and sidebar show the current page and total, for example **6 / 24**. Click the sidebar counter to jump. A checkmark counts selected thumbnails separately. Drag the divider between the thumbnails and the PDF to resize the sidebar. The thumbnails scale with it.
 
 | Task | Shortcut or gesture |
 | --- | --- |

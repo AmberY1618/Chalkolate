@@ -221,11 +221,30 @@ final class PageSidebar: NSView, NSTableViewDataSource, NSTableViewDelegate, NSD
     var selected: IndexSet { table.selectedRowIndexes }
     var count: Int { owner?.pdfView.document?.pageCount ?? 0 }
 
+    override func layout() {
+        super.layout()
+        guard bounds.width >= 100 else { return }
+        let height = bounds.width.rounded() - 2
+        guard table.rowHeight != height else { return }
+        // Keep the same part of the top row visible while the divider moves.
+        let clip = table.enclosingScrollView?.contentView
+        let top = table.visibleRect.minY / (table.rowHeight + table.intercellSpacing.height)
+        table.rowHeight = height
+        if let clip {
+            var rect = clip.bounds
+            rect.origin.y = top * (height + table.intercellSpacing.height)
+            clip.scroll(to: clip.constrainBoundsRect(rect).origin)
+        }
+        updateCount()
+    }
+
     func setup(_ controller: MainWindowController) {
         owner = controller
         let scroll = NSScrollView()
         scroll.hasVerticalScroller = true
         table.headerView = nil
+        table.style = .plain
+        table.autoresizingMask = [.width]
         table.allowsMultipleSelection = true
         table.allowsEmptySelection = true
         table.rowHeight = 148
@@ -319,7 +338,7 @@ final class PageSidebar: NSView, NSTableViewDataSource, NSTableViewDelegate, NSD
         let selectionCount = selected.count
         let title = selectionCount > 1 ? position + "  ·  ✓ \(selectionCount)" : position
         let width = (title as NSString).size(withAttributes: [.font: footer.font ?? NSFont.systemFont(ofSize: 13)]).width
-        footer.title = position.isEmpty || width > 140 ? position : title
+        footer.title = position.isEmpty || width > bounds.width - 10 ? position : title
         let summary = position + " · " + L("count", count, selectionCount)
         footer.setAccessibilityLabel(summary)
         footer.toolTip = summary + " · " + L("jumpPrompt") + " (⌘J)"
@@ -341,7 +360,8 @@ final class PageSidebar: NSView, NSTableViewDataSource, NSTableViewDelegate, NSD
             NSLayoutConstraint.activate([
                 preview.topAnchor.constraint(equalTo: cell.topAnchor,constant: 6),
                 preview.centerXAnchor.constraint(equalTo: cell.centerXAnchor),
-                preview.widthAnchor.constraint(equalToConstant: 116),preview.heightAnchor.constraint(equalToConstant: 116),
+                preview.widthAnchor.constraint(equalTo: preview.heightAnchor),
+                preview.heightAnchor.constraint(equalTo: cell.heightAnchor, constant: -32),
                 label.centerXAnchor.constraint(equalTo: cell.centerXAnchor),label.bottomAnchor.constraint(equalTo: cell.bottomAnchor,constant: -4)
             ])
         }
